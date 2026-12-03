@@ -136,7 +136,6 @@ tsp-algorithms-benchmark/
 
 ## Future Improvements
 
-- Add automated smoke tests for all stages.
 - Normalize the input loader into a shared library.
 - Add GitHub Actions for C++ builds and smoke tests.
 - Export all benchmark summaries into one combined dashboard.
