@@ -145,9 +145,14 @@ int coord_distance(double x1, double y1, double x2, double y2, const std::string
 std::vector<std::vector<int>> build_explicit_matrix(int n, const std::vector<int>& values,
                                                     const std::string& format) {
     std::vector<std::vector<int>> matrix(n, std::vector<int>(n, 0));
+    size_t needed = 0;
+    if (format == "FULL_MATRIX" || format.empty()) needed = static_cast<size_t>(n) * n;
+    else if (format == "UPPER_ROW" || format == "LOWER_ROW") needed = static_cast<size_t>(n) * (n - 1) / 2;
+    else if (format == "UPPER_DIAG_ROW" || format == "LOWER_DIAG_ROW") needed = static_cast<size_t>(n) * (n + 1) / 2;
+    if (values.size() < needed) throw std::runtime_error("Too few matrix values");
+
     size_t k = 0;
     if (format == "FULL_MATRIX" || format.empty()) {
-        if (values.size() < static_cast<size_t>(n * n)) throw std::runtime_error("Too few matrix values");
         for (int i = 0; i < n; ++i) {
             for (int j = 0; j < n; ++j) matrix[i][j] = values[k++];
         }
@@ -226,6 +231,7 @@ std::pair<std::string, std::vector<std::vector<int>>> parse_tsplib(const std::fi
     const std::string ew_format = meta.count("EDGE_WEIGHT_FORMAT") ? upper(meta["EDGE_WEIGHT_FORMAT"]) : "";
 
     if (!coords.empty()) {
+        if (static_cast<int>(coords.size()) != n) throw std::runtime_error("Coordinate count mismatch");
         std::vector<std::vector<int>> matrix(n, std::vector<int>(n, 0));
         for (int i = 0; i < n; ++i) {
             for (int j = 0; j < n; ++j) {
