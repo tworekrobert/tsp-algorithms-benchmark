@@ -111,6 +111,12 @@ BenchmarkConfig loadBenchmarkConfig(const std::string& path) {
     config.iterationsPerTemperature = getNumeric<int>(raw, "iterations_per_temperature", config.iterationsPerTemperature);
     config.initialSolution = getString(raw, "initial_solution", config.initialSolution);
     config.neighborhood = getString(raw, "neighborhood", config.neighborhood);
+    if (config.initialSolution != "nearest_neighbor" && config.initialSolution != "random") {
+        throw std::runtime_error("Unsupported initial_solution: " + config.initialSolution + " (use nearest_neighbor or random)");
+    }
+    if (config.neighborhood != "two_opt" && config.neighborhood != "swap") {
+        throw std::runtime_error("Unsupported neighborhood: " + config.neighborhood + " (use two_opt or swap)");
+    }
     config.useHeldKarpReference = parseBool(getString(raw, "use_held_karp_reference", config.useHeldKarpReference ? "true" : "false"));
     config.heldKarpMaxN = getNumeric<int>(raw, "held_karp_max_n", config.heldKarpMaxN);
     config.verbose = parseBool(getString(raw, "verbose", config.verbose ? "true" : "false"));

@@ -732,10 +732,17 @@ void write_batch_outputs(const std::vector<Result>& results,
     }
 }
 
+void check_mode(const std::string& mode) {
+    if (mode != "bfs" && mode != "dfs" && mode != "lc") {
+        throw std::runtime_error("Unsupported mode: " + mode + " (use bfs, dfs or lc)");
+    }
+}
+
 void run_single(const std::unordered_map<std::string, std::string>& cfg) {
     const std::string instance_path = get_value(cfg, "instance");
     auto [name, matrix] = load_instance(instance_path);
     const std::string mode = get_value(cfg, "mode", "lc");
+    check_mode(mode);
     const int start_city = std::stoi(get_value(cfg, "start_city", "0"));
     const double time_limit_s = std::stod(get_value(cfg, "time_limit_s", "60"));
     const bool use_nn_ub = get_bool(cfg, "use_nn_ub", true);
@@ -753,6 +760,8 @@ void run_batch(const std::unordered_map<std::string, std::string>& cfg) {
     const std::string instances_dir = get_value(cfg, "instances_dir");
     const std::string pattern = get_value(cfg, "pattern", "*.txt");
     const auto modes = split_list(get_value(cfg, "modes", "bfs,dfs,lc"));
+    if (modes.empty()) throw std::runtime_error("No modes to run");
+    for (const auto& mode : modes) check_mode(mode);
     const int start_city = std::stoi(get_value(cfg, "start_city", "0"));
     const double time_limit_s = std::stod(get_value(cfg, "time_limit_s", "5"));
     const bool use_nn_ub = get_bool(cfg, "use_nn_ub", false);
