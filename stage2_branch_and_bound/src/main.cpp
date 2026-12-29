@@ -445,6 +445,9 @@ Result branch_and_bound(const std::vector<std::vector<int>>& matrix,
                         bool use_nn_ub) {
     const int n = static_cast<int>(matrix.size());
     if (n > 63) throw std::runtime_error("This exact implementation supports up to 63 cities");
+    if (start < 0 || start >= n) {
+        throw std::runtime_error("start_city " + std::to_string(start) + " is out of range, cities are numbered from 0");
+    }
     const auto min_outgoing = compute_min_outgoing(matrix);
     std::vector<int> best_path;
     long long best_cost = kInf;
