@@ -103,6 +103,9 @@ BenchmarkConfig loadBenchmarkConfig(const std::string& path) {
     config.summaryCsv = getString(raw, "summary_csv", config.summaryCsv);
     config.seed = getNumeric<std::uint64_t>(raw, "seed", config.seed);
     config.repetitions = getNumeric<int>(raw, "repetitions", config.repetitions);
+    if (config.repetitions < 1) {
+        throw std::runtime_error("repetitions must be at least 1");
+    }
     config.maxIterations = getNumeric<int>(raw, "max_iterations", config.maxIterations);
     config.timeLimitMs = getNumeric<double>(raw, "time_limit_ms", config.timeLimitMs);
     config.initialTemperature = getNumeric<double>(raw, "initial_temperature", config.initialTemperature);

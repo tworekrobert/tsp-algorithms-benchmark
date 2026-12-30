@@ -120,6 +120,7 @@ Config load_config(const std::string &path) {
         else if (key == "write_tours") cfg.write_tours = parse_bool(value);
         else throw std::runtime_error("Nieznany klucz konfiguracji: " + key);
     }
+    if (cfg.repetitions < 1) throw std::runtime_error("repetitions musi byc >= 1");
     if (cfg.population_size < 4) throw std::runtime_error("population_size musi byc >= 4");
     if (cfg.elite_count < 0 || cfg.elite_count >= cfg.population_size) {
         throw std::runtime_error("elite_count musi byc z zakresu [0, population_size)");
@@ -153,6 +154,7 @@ std::vector<InstanceEntry> load_manifest(const std::string &path) {
         }
         entries.push_back({parts[0], parts[1], std::stoll(parts[2]), parts[3], parts[4]});
     }
+    if (entries.empty()) throw std::runtime_error("Brak instancji w manifescie: " + path);
     return entries;
 }
 

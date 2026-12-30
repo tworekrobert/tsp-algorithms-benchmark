@@ -778,8 +778,11 @@ void run_batch(const std::unordered_map<std::string, std::string>& cfg) {
     const std::string summary_csv = get_value(cfg, "summary_csv", "batch_results_summary.csv");
     const std::string by_n_csv = get_value(cfg, "by_n_csv", "batch_results_by_n.csv");
 
+    const auto paths = list_instances(instances_dir, pattern);
+    if (paths.empty()) throw std::runtime_error("No instances in " + instances_dir + " match " + pattern);
+
     std::vector<Result> results;
-    for (const auto& path : list_instances(instances_dir, pattern)) {
+    for (const auto& path : paths) {
         auto [name, matrix] = load_instance(path);
         for (const auto& mode : modes) {
             std::cout << "[run] " << name << " n=" << matrix.size() << " mode=" << mode << '\n';

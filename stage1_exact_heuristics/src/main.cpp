@@ -596,6 +596,9 @@ void run_from_config(const std::string& config_path) {
     } else {
         throw std::runtime_error("mode must be generated or tsplib");
     }
+    if (instances.empty()) throw std::runtime_error("No instances to run");
+    if (algorithms.empty()) throw std::runtime_error("No algorithms to run");
+    if (rand_trials < 1) throw std::runtime_error("rand_trials must be at least 1");
 
     const auto rows = run_on_instances(instances, algorithms, rand_trials, timeout_s, seed);
     write_rows(output, rows);
