@@ -312,6 +312,15 @@ std::unordered_map<std::string, long long> load_best_known_csv(const std::string
     return out;
 }
 
+bool matches_pattern(const std::string& name, const std::string& pattern) {
+    if (pattern.empty()) return name.empty();
+    if (pattern[0] == '*') {
+        return matches_pattern(name, pattern.substr(1)) ||
+               (!name.empty() && matches_pattern(name.substr(1), pattern));
+    }
+    return !name.empty() && name[0] == pattern[0] && matches_pattern(name.substr(1), pattern.substr(1));
+}
+
 std::vector<std::filesystem::path> expand_glob(const std::string& pattern) {
     std::vector<std::filesystem::path> paths;
     const auto star = pattern.find('*');
@@ -322,14 +331,9 @@ std::vector<std::filesystem::path> expand_glob(const std::string& pattern) {
     const std::filesystem::path p(pattern);
     const auto dir = p.parent_path().empty() ? std::filesystem::path(".") : p.parent_path();
     const std::string filename_pattern = p.filename().string();
-    const std::string suffix = filename_pattern.substr(filename_pattern.find('*') + 1);
     for (const auto& entry : std::filesystem::directory_iterator(dir)) {
         if (!entry.is_regular_file()) continue;
-        const std::string name = entry.path().filename().string();
-        if (suffix.empty() || (name.size() >= suffix.size() &&
-            name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0)) {
-            paths.push_back(entry.path());
-        }
+        if (matches_pattern(entry.path().filename().string(), filename_pattern)) paths.push_back(entry.path());
     }
     std::sort(paths.begin(), paths.end());
     return paths;

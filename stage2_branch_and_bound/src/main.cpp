@@ -612,18 +612,20 @@ void write_single_csv(const Result& r, const std::string& path) {
     out << result_csv_row(r) << '\n';
 }
 
+bool matches_pattern(const std::string& name, const std::string& pattern) {
+    if (pattern.empty()) return name.empty();
+    if (pattern[0] == '*') {
+        return matches_pattern(name, pattern.substr(1)) ||
+               (!name.empty() && matches_pattern(name.substr(1), pattern));
+    }
+    return !name.empty() && name[0] == pattern[0] && matches_pattern(name.substr(1), pattern.substr(1));
+}
+
 std::vector<std::filesystem::path> list_instances(const std::string& dir, const std::string& pattern) {
     std::vector<std::filesystem::path> paths;
-    const std::string suffix = pattern.find('*') == std::string::npos
-                                   ? pattern
-                                   : pattern.substr(pattern.find('*') + 1);
     for (const auto& entry : std::filesystem::directory_iterator(dir)) {
         if (!entry.is_regular_file()) continue;
-        const std::string name = entry.path().filename().string();
-        if (suffix.empty() || (name.size() >= suffix.size() &&
-            name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0)) {
-            paths.push_back(entry.path());
-        }
+        if (matches_pattern(entry.path().filename().string(), pattern)) paths.push_back(entry.path());
     }
     std::sort(paths.begin(), paths.end());
     return paths;
